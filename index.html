@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asset Manager Pro V2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-screen" class="screen">
+        <div class="auth-container">
+            <h2>Asset Manager Pro V2</h2>
+            <form id="login-form">
+                <label for="login-username">Usuário/Email:</label>
+                <input type="text" id="login-username" required value="admin">
+                
+                <label for="login-password">Senha:</label>
+                <input type="password" id="login-password" required value="123">
+                
+                <div id="login-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Login</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px;">
+                Não tem uma conta? <a href="#" onclick="showScreen('register-tenant-screen')">Registre seu Tenant</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="register-tenant-screen" class="screen hidden">
+        <div class="auth-container">
+            <h2>Registro de Novo Tenant</h2>
+            <form id="register-tenant-form">
+                <label for="register-tenant-name">Nome da Empresa (Tenant):</label>
+                <input type="text" id="register-tenant-name" required>
+
+                <label for="register-admin-name">Seu Nome Completo (Admin):</label>
+                <input type="text" id="register-admin-name" required>
+                
+                <label for="register-admin-email">Email (Será seu usuário de login):</label>
+                <input type="email" id="register-admin-email" required>
+                
+                <label for="register-admin-password">Senha (Mín. 4 caracteres):</label>
+                <input type="password" id="register-admin-password" required>
+                
+                <div id="register-tenant-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Registrar e Entrar</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px;">
+                Já tem conta? <a href="#" onclick="showScreen('login-screen')">Fazer Login</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="main-container" style="display: flex; width: 100%;">
+        
+        <div id="sidebar" class="hidden">
+            <div class="logo">
+                AM Pro
+                <div class="burger-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+            </div>
+            <nav>
+                <a href="#" data-screen="dashboard-screen" class="active" onclick="showScreen('dashboard-screen')">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" data-screen="machines-list-screen" onclick="showScreen('machines-list-screen')">
+                    <i class="fas fa-server"></i> Ativos (Máquinas)
+                </a>
+                <a href="#" data-screen="components-screen" onclick="showScreen('components-screen')">
+                    <i class="fas fa-hdd"></i> Estoque/Componentes
+                </a>
+                <a href="#" data-screen="sectors-screen" onclick="showScreen('sectors-screen')">
+                    <i class="fas fa-building"></i> Setores
+                </a>
+                <a href="#" data-screen="suppliers-screen" onclick="showScreen('suppliers-screen')">
+                    <i class="fas fa-truck"></i> Fornecedores
+                </a>
+                <a href="#" data-screen="settings-screen" onclick="showScreen('settings-screen')">
+                    <i class="fas fa-cog"></i> Configurações
+                </a>
+            </nav>
+            <div class="logout-section">
+                <a href="#" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
+            </div>
+        </div>
+
+        <div id="main-content">
+            
+            <header id="main-header" class="hidden">
+                <div id="header-left">
+                    <div class="burger-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    <div class="tenant-info">
+                        <span id="tenant-name-display"></span>
+                        <span id="tenant-id-display"></span>
+                    </div>
+                </div>
+                <div id="header-right">
+                    <div class="user-info">
+                        Olá, <strong id="header-username">Usuário</strong>!
+                    </div>
+                    <img id="header-user-avatar" src="" alt="Avatar do Usuário">
+                </div>
+            </header>
+
+            <div class="content-area">
+
+                <div id="dashboard-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-tachometer-alt"></i> Dashboard de Visão Geral</h1>
+                    
+                    <div class="kpi-grid">
+                        <div class="card kpi-card">
+                            <div class="value" id="kpi-total-machines">0</div>
+                            <div class="label">Total de Ativos</div>
+                        </div>
+                        <div class="card kpi-card" style="border-left-color: var(--danger-color);">
+                            <div class="value" id="kpi-maintenance-count">0</div>
+                            <div class="label">Ativos em Manutenção</div>
+                        </div>
+                        <div class="card kpi-card" style="border-left-color: var(--warning-color);">
+                            <div class="value" id="kpi-warranty-alert">0</div>
+                            <div class="label">Garantias Próximas (90 dias)</div>
+                        </div>
+                        <div class="card kpi-card" style="border-left-color: var(--info-color);">
+                            <div class="value" id="kpi-annual-maintenance-cost">R$ 0,00</div>
+                            <div class="label">Custo Manutenção (Anual)</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-widgets-grid">
+                        <div class="card list-widget">
+                            <h3><i class="fas fa-chart-line"></i> Status de Manutenção por Setor</h3>
+                            <ul id="sector-maintenance-status">
+                                </ul>
+                        </div>
+                        <div class="card list-widget">
+                            <h3><i class="fas fa-exclamation-triangle warning-icon"></i> Alerta de Estoque Baixo</h3>
+                            <ul id="low-stock-components-list">
+                                </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="machines-list-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-server"></i> Gerenciamento de Ativos</h1>
+
+                    <div class="controls-bar">
+                        <button class="action-button primary-button" onclick="showMachineFormModal()"><i class="fas fa-plus"></i> Novo Ativo</button>
+                        
+                        <div class="filter-group">
+                            <input type="text" id="machine-filter" placeholder="Buscar por Patrimônio, Serial ou Usuário..." onkeyup="app.renderer.renderMachines(app)">
+                            <select id="type-filter" onchange="app.renderer.renderMachines(app)">
+                                <option value="">Todos os Tipos</option>
+                                <option value="Notebook">Notebook</option>
+                                <option value="Desktop">Desktop</option>
+                                <option value="Servidor">Servidor</option>
+                                <option value="Monitor">Monitor</option>
+                            </select>
+                            <select id="ram-filter" onchange="app.renderer.renderMachines(app)">
+                                <option value="">RAM Mínima</option>
+                                <option value="4">4 GB</option>
+                                <option value="8">8 GB</option>
+                                <option value="16">16 GB</option>
+                                <option value="32">32 GB</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th onclick="handleSort('machines', 'patrimony_tag')">Patrimônio <i class="fas fa-sort-up"></i></th>
+                                    <th onclick="handleSort('machines', 'type')">Tipo</th>
+                                    <th onclick="handleSort('machines', 'sector_id')">Setor</th>
+                                    <th onclick="handleSort('machines', 'status')">Status</th>
+                                    <th onclick="handleSort('machines', 'current_user_name')">Alocação Atual</th>
+                                    <th style="width: 150px;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="machines-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="machine-details-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-desktop"></i> <span id="machine-details-title">Detalhes do Ativo</span></h1>
+
+                    <div class="card tabs-container">
+                        <div class="tab-buttons">
+                            <button class="tab-button active" onclick="showTab('tab-overview')">Visão Geral</button>
+                            <button class="tab-button" onclick="showTab('tab-components')">Componentes (<span id="components-count">0</span>)</button>
+                            <button class="tab-button" onclick="showTab('tab-maintenance')">Logs de Manutenção</button>
+                            <button class="tab-button" onclick="showTab('tab-history')">Histórico de Uso</button>
+                        </div>
+
+                        <div id="tab-overview" class="tab-content">
+                            </div>
+
+                        <div id="tab-components" class="tab-content hidden">
+                            <div class="details-grid allocate-grid">
+                                <div>
+                                    <h4>Componentes Instalados</h4>
+                                    <ul id="allocated-components-list" class="striped-list">
+                                        </ul>
+                                </div>
+                                
+                                <div class="allocation-form-container card">
+                                    <h4>Alocar Novo Componente</h4>
+                                    <form id="allocate-component-form">
+                                        <label for="allocate-component-select">Estoque de Componentes:</label>
+                                        <select id="allocate-component-select" required>
+                                            <option value="" disabled selected>Carregando...</option>
+                                        </select>
+                                        
+                                        <label for="allocate-component-serial">Número Serial (Opcional):</label>
+                                        <input type="text" id="allocate-component-serial" placeholder="Serial único do componente instalado">
+
+                                        <div id="allocate-error" class="message-box error-message hidden mt-10"></div>
+                                        
+                                        <button type="submit" class="primary-button full-width mt-10">Instalar Componente</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-maintenance" class="tab-content hidden">
+                            <div class="actions mb-20">
+                                <button class="primary-button" onclick="showMachineMaintenanceModal()"><i class="fas fa-wrench"></i> Novo Log de Manutenção</button>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Início</th>
+                                            <th>Fim</th>
+                                            <th>Status</th>
+                                            <th>Descrição</th>
+                                            <th>Custo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="maintenance-logs-tbody">
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="tab-history" class="tab-content hidden">
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Usuário/Local</th>
+                                            <th>Data de Check-in</th>
+                                            <th>Data de Check-out</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="machine-history-tbody">
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sectors-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-building"></i> Setores da Empresa</h1>
+
+                    <div class="controls-bar">
+                        <button class="action-button primary-button" onclick="showSectorFormModal()"><i class="fas fa-plus"></i> Novo Setor</button>
+                        <input type="text" id="sector-filter" placeholder="Buscar por nome do setor..." onkeyup="app.renderer.renderSectors(app)">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th onclick="handleSort('sectors', 'name')">Nome do Setor <i class="fas fa-sort-up"></i></th>
+                                    <th>Ativos Atrelados</th>
+                                    <th style="width: 120px;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sectors-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="suppliers-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-truck"></i> Fornecedores</h1>
+
+                    <div class="controls-bar">
+                        <button class="action-button primary-button" onclick="showSupplierFormModal()"><i class="fas fa-plus"></i> Novo Fornecedor</button>
+                        <input type="text" id="supplier-filter" placeholder="Buscar por nome ou contato..." onkeyup="app.renderer.renderSuppliers(app)">
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th onclick="handleSort('suppliers', 'name')">Nome <i class="fas fa-sort-up"></i></th>
+                                    <th>Contato</th>
+                                    <th>Telefone</th>
+                                    <th>Email</th>
+                                    <th style="width: 120px;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliers-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="components-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-hdd"></i> Estoque de Componentes</h1>
+
+                    <div class="controls-bar">
+                        <button class="action-button primary-button" onclick="showComponentFormModal()"><i class="fas fa-plus"></i> Novo Componente</button>
+                        <input type="text" id="component-filter" placeholder="Buscar por nome do componente..." onkeyup="app.renderer.renderComponents(app)">
+                        <select id="component-min-stock-filter" onchange="app.renderer.renderComponents(app)">
+                            <option value="">Status de Estoque</option>
+                            <option value="low">Em Alerta (Estoque Baixo)</option>
+                            <option value="empty">Sem Estoque</option>
+                        </select>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th onclick="handleSort('components', 'name')">Componente <i class="fas fa-sort-up"></i></th>
+                                    <th onclick="handleSort('components', 'quantity')">Disponível / Total</th>
+                                    <th onclick="handleSort('components', 'allocated')">Alocado</th>
+                                    <th onclick="handleSort('components', 'min_stock')">Estoque Mínimo</th>
+                                    <th onclick="handleSort('components', 'supplier_id')">Fornecedor</th>
+                                    <th onclick="handleSort('components', 'cost')">Custo Unitário</th>
+                                    <th style="width: 120px;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="components-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="settings-screen" class="screen hidden">
+                    <h1 class="page-title"><i class="fas fa-cog"></i> Configurações</h1>
+
+                    <div class="card tabs-container">
+                        <div class="tab-buttons">
+                            <button class="tab-button active" onclick="showSettingsTab('user-settings-tab')">Meu Perfil e Segurança</button>
+                            <button class="tab-button" onclick="showSettingsTab('tenant-settings-tab')">Configurações do Tenant</button>
+                        </div>
+                        
+                        <div id="user-settings-tab" class="settings-tab">
+                            
+                            <h3>Foto de Perfil</h3>
+                            <div class="profile-settings-section">
+                                <div class="current-photo-container">
+                                    <img id="current-profile-photo" class="profile-photo-large" src="" alt="Foto de Perfil Atual">
+                                    <div class="user-details-settings">
+                                        <span id="user-display-name">Carregando...</span>
+                                        <small id="user-display-role">Admin</small>
+                                    </div>
+                                </div>
+                                
+                                <form id="update-photo-form" class="mt-10 full-width-input">
+                                    <label for="profile-photo-file" class="file-input-label">
+                                        <i class="fas fa-camera"></i> Escolher Nova Foto
+                                    </label>
+                                    <input type="file" id="profile-photo-file" accept="image/*" class="hidden-input">
+                                    
+                                    <button type="submit" id="upload-photo-button" class="primary-button small-button" disabled>
+                                        <i class="fas fa-upload"></i> Salvar Foto
+                                    </button>
+                                    <div id="photo-message" class="message-box hidden full-width-input"></div>
+                                </form>
+                            </div>
+                            <hr class="mt-20 mb-20"> <h3>Dados Pessoais</h3>
+                            <form id="update-user-form" class="settings-form">
+                                <input type="hidden" id="user-id-settings">
+                                <div class="full-width-input">
+                                    <label for="user-full-name">Nome Completo:</label>
+                                    <input type="text" id="user-full-name" required>
+                                </div>
+
+                                <div>
+                                    <label for="user-email">Email:</label>
+                                    <input type="email" id="user-email" required>
+                                </div>
+                                
+                                <div class="full-width-input">
+                                    <label for="user-bio">Bio / Descrição:</label>
+                                    <textarea id="user-bio" rows="3" placeholder="Sua descrição pessoal ou cargo."></textarea>
+                                </div>
+
+                                <div class="full-width-input">
+                                    <button type="submit" class="primary-button">Salvar Perfil</button>
+                                </div>
+                                <div id="user-update-success" class="message-box success-message hidden full-width-input"></div>
+                                <div id="user-update-error" class="message-box error-message hidden full-width-input"></div>
+                            </form>
+                            
+                            <h3 class="mt-30">Alterar Senha</h3>
+                            <form id="change-password-form" class="settings-form small-form">
+                                <div class="full-width-input">
+                                    <label for="current-password">Senha Atual:</label>
+                                    <input type="password" id="current-password" required>
+                                </div>
+                                
+                                <div>
+                                    <label for="new-password">Nova Senha:</label>
+                                    <input type="password" id="new-password" required>
+                                </div>
+
+                                <div>
+                                    <label for="confirm-password">Confirmar Nova Senha:</label>
+                                    <input type="password" id="confirm-password" required>
+                                </div>
+
+                                <div class="full-width-input">
+                                    <button type="submit" class="danger-button">Alterar Senha</button>
+                                </div>
+                                <div id="password-change-success" class="message-box success-message hidden full-width-input"></div>
+                                <div id="password-change-error" class="message-box error-message hidden full-width-input"></div>
+                            </form>
+                        </div>
+                        <div id="tenant-settings-tab" class="settings-tab hidden">
+                            <h3>Informações da Empresa</h3>
+                            <div class="info-message full-width-input">
+                                Esta é a configuração global do seu ambiente. ID do Tenant: <strong id="tenant-id-display-settings"></strong>
+                            </div>
+                            <form id="update-tenant-form" class="settings-form small-form mt-20">
+                                <input type="hidden" id="tenant-id-settings">
+                                <div class="full-width-input">
+                                    <label for="tenant-name">Nome do Tenant:</label>
+                                    <input type="text" id="tenant-name" required>
+                                </div>
+                                
+                                <div class="full-width-input">
+                                    <button type="submit" class="primary-button">Atualizar Nome do Tenant</button>
+                                </div>
+                                <div id="tenant-update-success" class="message-box success-message hidden full-width-input"></div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div> </div> </div> <div id="machine-form-modal" class="modal hidden">
+        <div class="modal-content large-modal">
+            <span class="close-button" onclick="hideModal('machine-form-modal')">&times;</span>
+            <h3 id="machine-form-title">Cadastro de Novo Ativo</h3>
+            <form id="machine-form">
+                <input type="hidden" id="machine-id">
+                
+                <div class="form-grid">
+                    <div>
+                        <label for="machine-patrimony-tag">Patrimônio / Tag:</label>
+                        <input type="text" id="machine-patrimony-tag" required placeholder="Ex: M-1001">
+                    </div>
+                    <div>
+                        <label for="machine-serial">Serial Number:</label>
+                        <input type="text" id="machine-serial" required>
+                    </div>
+
+                    <div>
+                        <label for="machine-type">Tipo:</label>
+                        <select id="machine-type" required>
+                            <option value="Notebook">Notebook</option>
+                            <option value="Desktop">Desktop</option>
+                            <option value="Servidor">Servidor</option>
+                            <option value="Monitor">Monitor</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="machine-sector">Setor:</label>
+                        <select id="machine-sector" required>
+                            <option value="" disabled selected>Selecione um Setor</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="machine-cpu">Processador (CPU):</label>
+                        <input type="text" id="machine-cpu" placeholder="Ex: Core i7 11th Gen">
+                    </div>
+                    <div>
+                        <label for="machine-ram">RAM (GB):</label>
+                        <input type="number" id="machine-ram" min="1" required value="8">
+                    </div>
+                    
+                    <div>
+                        <label for="machine-os">Sistema Operacional:</label>
+                        <input type="text" id="machine-os" placeholder="Ex: Windows 11 Pro">
+                    </div>
+                    <div>
+                        <label for="machine-warranty-end">Fim da Garantia:</label>
+                        <input type="date" id="machine-warranty-end">
+                    </div>
+                </div>
+                
+                <div id="machine-form-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Salvar Ativo</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="sector-form-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <span class="close-button" onclick="hideModal('sector-form-modal')">&times;</span>
+            <h3 id="sector-form-title">Cadastro de Novo Setor</h3>
+            <form id="sector-form">
+                <input type="hidden" id="sector-id">
+                
+                <label for="sector-name">Nome do Setor:</label>
+                <input type="text" id="sector-name" required placeholder="Ex: Desenvolvimento, RH, Estoque">
+                
+                <div id="sector-form-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Salvar Setor</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="supplier-form-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <span class="close-button" onclick="hideModal('supplier-form-modal')">&times;</span>
+            <h3 id="supplier-form-title">Cadastro de Novo Fornecedor</h3>
+            <form id="supplier-form">
+                <input type="hidden" id="supplier-id">
+                
+                <label for="supplier-name">Nome/Razão Social:</label>
+                <input type="text" id="supplier-name" required>
+                
+                <label for="supplier-contact">Pessoa de Contato:</label>
+                <input type="text" id="supplier-contact">
+
+                <div class="form-grid">
+                    <div>
+                        <label for="supplier-phone">Telefone:</label>
+                        <input type="text" id="supplier-phone">
+                    </div>
+                    <div>
+                        <label for="supplier-email">Email:</label>
+                        <input type="email" id="supplier-email">
+                    </div>
+                </div>
+                
+                <div id="supplier-form-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Salvar Fornecedor</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="component-form-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <span class="close-button" onclick="hideModal('component-form-modal')">&times;</span>
+            <h3 id="component-form-title">Cadastro de Novo Componente</h3>
+            <form id="component-form">
+                <input type="hidden" id="component-id">
+                
+                <label for="component-name">Nome do Componente:</label>
+                <input type="text" id="component-name" required placeholder="Ex: SSD 500GB, Teclado Mecânico">
+                
+                <div class="form-grid">
+                    <div>
+                        <label for="component-quantity">Quantidade em Estoque:</label>
+                        <input type="number" id="component-quantity" min="0" required value="1">
+                    </div>
+                    <div>
+                        <label for="component-min-stock">Estoque Mínimo:</label>
+                        <input type="number" id="component-min-stock" min="0" required value="5">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div>
+                        <label for="component-cost">Custo Unitário (R$):</label>
+                        <input type="number" id="component-cost" min="0" step="0.01" value="0.00">
+                    </div>
+                    <div>
+                        <label for="component-supplier">Fornecedor:</label>
+                            <select id="component-supplier">
+                                <option value="" disabled selected>Nenhum Fornecedor</option>
+                            </select>
+                    </div>
+                </div>
+                
+                <div id="component-form-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Salvar Componente</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="checkout-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <span class="close-button" onclick="hideModal('checkout-modal')">&times;</span>
+            <h3 id="checkout-modal-title">Alocar Ativo para Usuário</h3>
+            <form id="checkout-form">
+                <input type="hidden" id="checkout-machine-id">
+                
+                <label for="checkout-user-name">Nome do Usuário/Local de Destino:</label>
+                <input type="text" id="checkout-user-name" required placeholder="Ex: João Silva (RH), Sala de Reunião">
+                
+                <label for="checkout-date">Data de Alocação (Check-in):</label>
+                <input type="date" id="checkout-date" required>
+                
+                <div id="checkout-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10" id="checkout-submit-button">Confirmar Alocação</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="maintenance-log-modal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <span class="close-button" onclick="hideModal('maintenance-log-modal')">&times;</span>
+            <h3 id="maintenance-log-modal-title">Registrar Log de Manutenção</h3>
+            <form id="maintenance-log-form">
+                <input type="hidden" id="maintenance-machine-id">
+
+                <div class="form-group">
+                    <label for="maintenance-status">Status do Ativo:</label>
+                    <select id="maintenance-status" required>
+                        <option value="Manutenção">Em Manutenção</option>
+                        <option value="Em Uso">Voltou ao Uso</option>
+                        <option value="Em Estoque">Em Estoque</option>
+                        <option value="Descarte">Descarte</option>
+                    </select>
+                </div>
+
+                <div class="form-grid">
+                    <div>
+                        <label for="maintenance-start-date">Data de Início:</label>
+                        <input type="date" id="maintenance-start-date" required>
+                    </div>
+                    <div>
+                        <label for="maintenance-end-date">Data de Fim (Opcional):</label>
+                        <input type="date" id="maintenance-end-date">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="maintenance-cost">Custo Total (R$):</label>
+                    <input type="number" id="maintenance-cost" min="0" step="0.01" value="0.00">
+                </div>
+
+                <label for="maintenance-description">Descrição do Serviço:</label>
+                <textarea id="maintenance-description" rows="4" required placeholder="Detalhe o problema, as peças trocadas e a solução."></textarea>
+
+                <div id="maintenance-error" class="message-box error-message hidden mt-10"></div>
+                
+                <button type="submit" class="primary-button full-width mt-10">Salvar Log</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
